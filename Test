@@ -1,0 +1,47 @@
+let employees = [
+  {
+    "id": 1,
+    "name": "Alice Johnson",
+    "department": "Engineering",
+    "salary": 75000,
+    "hireDate": "2023-05-10",
+    "projects": ["P001", "P002"]
+  },
+  {
+    "id": 2,
+    "name": "Bob Lee",
+    "department": "Marketing",
+    "salary": 65000,
+    "hireDate": "2024-01-20",
+    "projects": ["P003"]
+  },
+  {
+    "id": 3,
+    "name": "Charlie Kim",
+    "department": "Engineering",
+    "salary": 80000,
+    "hireDate": "2022-11-01",
+    "projects": ["P001", "P004"]
+  }
+];
+
+/* const getEachEmployees = () => {
+  return employees.map(emp => emp);
+};
+
+console.log("=== EACH EMPLOYEES ===");
+console.log(getEachEmployees()); */
+
+const result = employees.map(emp => {
+  return {
+    info: `Employee: ${emp.name}, Department: ${emp.department}`,
+    detail: `Hire Date: ${emp.hireDate}, Salary: $${emp.salary}`,
+    projects: emp.projects.map(p => `Project: ${p}`)
+  };
+});
+
+result.forEach(r => {
+  console.log(r.info);
+  console.log(r.detail);
+  r.projects.forEach(p => console.log(p));
+});

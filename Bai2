@@ -1,0 +1,134 @@
+let chatRoom = {
+  id: "room1",
+  name: "Demo Chat",
+  participants: ["user1", "user2"],
+  messages: [
+    {
+      id: "message1",
+      text: "Hi Bob, how are you?",
+      senderId: "user1",
+      timestamp: "09-04-2024 09:00:00 PM"
+    },
+    {
+      id: "message2",
+      text: "Hey Alice, I'm good! How about you?",
+      senderId: "user2",
+      timestamp: "09-04-2024 09:01:00 PM"
+    },
+    {
+      id: "message3",
+      text: "I'm doing well, thanks for asking!",
+      senderId: "user1",
+      timestamp: "09-04-2024 09:02:00 PM"
+    }
+  ]
+};
+
+// Send a message
+const sendMessage = (text, senderId) => {
+  const newMessage = {
+    id: `message${Date.now()}`,
+    text,
+    senderId,
+    timestamp: new Date().toISOString()
+  };
+
+  chatRoom.messages.push(newMessage);
+};
+
+// List all messages (filter optional)
+const listMessages = ({ senderId, keyword } = {}) =>
+  chatRoom.messages.filter(msg => {
+    if (senderId && msg.senderId !== senderId) return false;
+    if (keyword && !msg.text.includes(keyword)) return false;
+    return true;
+  });
+
+// Add a new participant
+const addParticipant = (userId) => {
+  if (!chatRoom.participants.includes(userId)) {
+    chatRoom.participants.push(userId);
+  }
+};
+
+// Remove a participant
+const removeParticipant = (userId) => {
+  chatRoom.participants = chatRoom.participants.filter(
+    id => id !== userId
+  );
+};
+
+// Edit a message (by sender only)
+const editMessage = (messageId, senderId, newText) => {
+  chatRoom.messages = chatRoom.messages.map(msg =>
+    msg.id === messageId && msg.senderId === senderId
+      ? { ...msg, text: newText }
+      : msg
+  );
+};
+
+// Delete a message
+const deleteMessage = (messageId) => {
+  chatRoom.messages = chatRoom.messages.filter(
+    msg => msg.id !== messageId
+  );
+};
+
+// Sort / Filter messages
+const filterMessages = ({ senderId, keyword, from, to }) =>
+  chatRoom.messages.filter(msg => {
+    const time = new Date(msg.timestamp);
+    if (senderId && msg.senderId !== senderId) return false;
+    if (keyword && !msg.text.includes(keyword)) return false;
+    if (from && time < from) return false;
+    if (to && time > to) return false;
+    return true;
+  });
+
+// Timestamp formatting
+const timeAgo = (date) => {
+  const diff = Date.now() - new Date(date);
+  const minutes = Math.floor(diff / 60000);
+
+  if (minutes < 1) return "Just now";
+  if (minutes < 60) return `${minutes} minutes ago`;
+
+  const hours = Math.floor(minutes / 60);
+  return `${hours} hours ago`;
+};
+
+console.log("\n=== SEND MESSAGE ===");
+sendMessage("Hello everyone!", "user1");
+console.log(chatRoom.messages.at(-1));
+
+console.log("\n=== LIST ALL MESSAGES ===");
+console.log(listMessages());
+
+console.log("\n=== FILTER MESSAGES BY user1 ===");
+console.log(listMessages({ senderId: "user1" }));
+
+console.log("\n=== ADD PARTICIPANT user3 ===");
+addParticipant("user3");
+console.log(chatRoom.participants);
+
+console.log("\n=== REMOVE PARTICIPANT user2 ===");
+removeParticipant("user2");
+console.log(chatRoom.participants);
+
+const messageId = chatRoom.messages[0].id;
+
+console.log("\n=== EDIT MESSAGE ===");
+editMessage(messageId, "user1", "Edited message text");
+console.log(chatRoom.messages[0]);
+
+console.log("\n=== DELETE MESSAGE ===");
+deleteMessage(messageId);
+console.log(chatRoom.messages);
+
+console.log("\n=== FILTER BY KEYWORD 'Hello' ===");
+console.log(filterMessages({ keyword: "Hello" }));
+
+console.log("\n=== MESSAGE TIME AGO ===");
+chatRoom.messages.forEach(msg => {
+  console.log(`${msg.text} → ${timeAgo(msg.timestamp)}`);
+});
